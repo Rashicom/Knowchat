@@ -12,7 +12,8 @@ def get_response(chat_history: list):
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         config=(types.GenerateContentConfig(
-            system_instruction="You are a helpful assistant, answering from the knowledge base provided"
+            system_instruction="You are a helpful assistant, answering from the knowledge base provided",
+            thinking_config=types.ThinkingConfig(thinking_budget=0)
         )),
         contents=chat_history,
     )
