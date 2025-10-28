@@ -1,6 +1,7 @@
 import streamlit as st
 from pathlib import Path
 from chat import get_response
+from vectordb import drop_collection, create_collection
 
 st.header("Know Chat")
 
@@ -12,7 +13,10 @@ if doc:
     with open("knowledgebase.pdf", "wb") as f:
         f.write(doc.getbuffer())
 
-        # TODO: empty current vector database
+        # empty current vector database
+        drop_collection(name="knowchat")
+        create_collection(name="knowchat")
+        
         # TODO: save the data to vector database
 
 
