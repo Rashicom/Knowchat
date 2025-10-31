@@ -1,23 +1,48 @@
 import streamlit as st
 from pathlib import Path
-from chat import get_response
-from vectordb import drop_collection, create_collection
+from chat import get_response, create_embeddings
+from vectordb import drop_collection, create_collection, chunck_documents, insert_embeddings
 
 st.header("Know Chat")
 
 # knowledge base
 doc = st.file_uploader(label="Knowledge Base")
 
+if 'file_saved' not in st.session_state:
+    st.session_state.file_saved = False
+    
 # save this file as knowledgebase.pdf
-if doc:
+if doc and not st.session_state.file_saved:
     with open("knowledgebase.pdf", "wb") as f:
         f.write(doc.getbuffer())
-
+        
         # empty current vector database
+        print("Clearing VectorDB")
         drop_collection(name="knowchat")
         create_collection(name="knowchat")
         
-        # TODO: save the data to vector database
+        # chunk documents
+        print("creating chunks ....")
+        chunks = chunck_documents(path="knowledgebase.pdf")
+
+        # create embeddings
+        print("Creating Embeddings")
+        chunk_embeddings = create_embeddings(
+            chunks=[chunk.get("content") for chunk in chunks]
+        )
+
+        # save the data to vector database
+        print("Insert Embeddings to VectorDB")
+        insert_embeddings(
+            collection_name="knowchat",
+            data=[
+                {"knowchat_embeddings":chunk_embedding, "content":chunks[i].get("content")}
+                for i,chunk_embedding in enumerate(chunk_embeddings)
+            ]
+        )
+
+        st.session_state.file_saved = True
+
 
 
 # if no pdf show error

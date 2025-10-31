@@ -18,3 +18,11 @@ def get_response(chat_history: list):
         contents=chat_history,
     )
     return response.text
+
+
+def create_embeddings(chunks: list):
+    resp = client.models.embed_content(
+        model="gemini-embedding-001",
+        contents=chunks
+    )
+    return [embd.values for embd in resp.embeddings]
