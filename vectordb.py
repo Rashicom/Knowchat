@@ -36,7 +36,7 @@ def insert_embeddings(collection_name:str, data:list):
         data=data
     )
 
-def search(collection_name:str,embedding:list):
+def vector_search(collection_name:str,embedding:list):
     res = vector_db_client.search(
         collection_name=collection_name,
         anns_field=f"{collection_name}_embeddings",
@@ -45,7 +45,9 @@ def search(collection_name:str,embedding:list):
         search_params={"metric_type":"L2"},
         output_fields=["id", "content"]
     )
-    return res
+    if len(res) == 0 or len(res[0]) == 0:
+        return []
+    return [hits.get("entity").get("content") for hits in res[0]]
 
 def chunck_documents(path="knowledgebase.pdf"):
     data = pymupdf4llm.to_markdown(path)
